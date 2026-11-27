@@ -29,22 +29,6 @@ def request(url, token, body=None, content_type=None):
         fail(f"CurseForge returned HTTP {error.code} for {url}\n{error.read().decode(errors='replace')}")
 
 
-def existing_file(project, token, version):
-    """The name of a file on CurseForge already called <version>, or None. Warns and returns None when it can't check."""
-    try:
-        with urllib.request.urlopen(urllib.request.Request(f"{API}/projects/{project}/files", headers={"X-Api-Token": token})) as response:
-            data = json.load(response)
-    except (urllib.error.URLError, ValueError) as error:
-        log.warn("CurseForge duplicate check skipped", f"Could not list the project's files ({error}); uploading anyway.")
-        return None
-    files = data if isinstance(data, list) else data.get("data") or data.get("files") or []
-    for item in files:
-        names = {str(item.get(key, "")) for key in ("displayName", "display_name", "name", "fileName", "filename")}
-        if version in names or any(name.endswith(f"-{version}.zip") for name in names):
-            return next(name for name in names if name)
-    return None
-
-
 def main():
     if len(sys.argv) != 4:
         fail("Usage: curseforge-upload.py <archive_path> <notes_path> <version>")
@@ -61,11 +45,6 @@ def main():
     tocs = toc.discover()
     interfaces = list(dict.fromkeys(i for name in tocs for i in toc.interfaces(toc.SRC / name)))
     log.info(f"Using interface versions from {len(tocs)} TOC file(s): {','.join(interfaces)}")
-
-    duplicate = existing_file(project, token, version)
-    if duplicate:
-        log.warn("Already on CurseForge", f"A file named '{duplicate}' already exists for version {version}; not uploading it again.")
-        return
 
     by_api = {str(v["apiVersion"]): v["id"] for v in request(f"{API}/game/versions", token) if v.get("apiVersion") is not None}
     missing = [i for i in interfaces if i not in by_api]
