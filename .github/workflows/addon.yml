@@ -146,7 +146,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "chore(release): $tag"
+          git commit -qam "chore: release $tag"
           git tag "$tag"
           git push --atomic origin "HEAD:refs/heads/$GITHUB_REF_NAME" "refs/tags/$tag" 2>&1 | sed "s/^/[$LOG_PREFIX] /"
           # The caller's workflow file: a push with GITHUB_TOKEN starts no new run, so start it by hand.

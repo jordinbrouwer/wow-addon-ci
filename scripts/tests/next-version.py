@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as tmp:
     if "Typo" in changelog or "Tidy" in changelog:
         fail("docs/chore commits must not be listed.")
 
-    commit("chore(release): 1.1.0", "-a")
+    commit("chore: release 1.1.0", "-a")
     git("tag", "1.1.0")
     commit("ci: nothing to release")
     if nxt() != (0, ""):
