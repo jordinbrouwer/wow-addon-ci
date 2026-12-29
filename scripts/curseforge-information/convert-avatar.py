@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Convert a 24/32-bit TGA (the addon icon) to PNG, for the CurseForge avatar. Standard library only."""
+"""Write the CurseForge avatar: a PNG is copied, a 24/32-bit TGA (the addon icon) is converted. Standard library only."""
+import shutil
 import struct
 import sys
 import zlib
@@ -59,7 +60,11 @@ def png(width, height, rows):
 
 def main():
     if len(sys.argv) != 3:
-        log.fail("Usage: convert-avatar.py <input.tga> <output.png>")
+        log.fail("Usage: convert-avatar.py <input.png|input.tga> <output.png>")
+    if sys.argv[1].endswith(".png"):
+        shutil.copyfile(sys.argv[1], sys.argv[2])
+        log.info(f"Copied '{sys.argv[1]}' to '{sys.argv[2]}'.")
+        return
     with open(sys.argv[1], "rb") as f:
         width, height, rows = read_tga(f.read())
     with open(sys.argv[2], "wb") as f:

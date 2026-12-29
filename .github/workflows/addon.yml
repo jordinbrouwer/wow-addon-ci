@@ -290,8 +290,9 @@ jobs:
         if: steps.compare.outputs.curseforge == 'true'
         run: |
           set -euo pipefail
-          if grep -q "\] CHANGED: media [AM] ${TOC%.toc}.tga$" .tmp/curseforge.log; then
-            python3 .ci/scripts/curseforge-information/convert-avatar.py "${TOC%.toc}.tga" .tmp/curseforge-avatar.png
+          avatar="$(sed -n 's/^.*\] CHANGED: avatar //p' .tmp/curseforge.log)"
+          if [ -n "$avatar" ]; then
+            python3 .ci/scripts/curseforge-information/convert-avatar.py "$avatar" .tmp/curseforge-avatar.png
           fi
       # On the run, not the release: these files are only for pasting on CurseForge by hand.
       - name: Upload the files to paste or upload on CurseForge
@@ -358,7 +359,7 @@ jobs:
             }
             images="$(media 'docs/images/.*')"
             if [ -n "$images" ]; then echo "| Images | <ul>$images</ul> |"; fi
-            if grep -q "\] CHANGED: media [AM] ${TOC%.toc}.tga$" .tmp/curseforge.log; then
+            if grep -q '\] CHANGED: avatar' .tmp/curseforge.log; then
               echo "| Avatar | \`curseforge-avatar.png\` in [curseforge-information]($FILES_URL) |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

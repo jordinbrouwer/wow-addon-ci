@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import struct
 import sys
 from pathlib import Path
 
@@ -9,6 +10,11 @@ from lib import toc  # noqa: E402
 icon = toc.SRC / f"{toc.ADDON}.tga"
 if not icon.is_file():
     log.fail(f"Missing {icon}.")
+if toc.AVATAR.is_file():
+    head = toc.AVATAR.read_bytes()[:24]
+    width, height = struct.unpack(">II", head[16:]) if head[:8] == b"\x89PNG\r\n\x1a\n" and len(head) == 24 else (0, 0)
+    if width != height or width < 256:
+        log.fail(f"{toc.AVATAR} must be a square PNG of at least 256x256 (found {width}x{height}).")
 tocs = toc.discover()
 missing = [
     f"{toc.SRC / name} references missing Lua file: {toc.SRC / lua}"

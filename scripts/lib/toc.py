@@ -6,6 +6,7 @@ from pathlib import Path
 from lib import log
 
 SRC = Path("src")
+AVATAR = Path("docs/avatar.png")
 
 
 def _addon():

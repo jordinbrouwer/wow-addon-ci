@@ -7,6 +7,7 @@ Shared CI/CD for World of Warcraft addons: checks, changelog and version from co
 The addon repository needs:
 
 - `src/<Addon>.toc` (plus optional `src/<Addon>_<Flavor>.toc`) and `src/<Addon>.tga`. Everything in `src/` ships.
+- Optional: `docs/avatar.png`, a square PNG of at least 256x256 for the avatar on CurseForge. Without it the small `src/<Addon>.tga` is used, which looks blurry there.
 - `CHANGELOG.md` with `## [Unreleased](<repo>/compare/<version>...<branch>)` and a tag for the latest version.
 - `README.md` with `<!-- release:start -->` and `<!-- release:end -->` lines.
 - `.luacheckrc` for the `lint` check.

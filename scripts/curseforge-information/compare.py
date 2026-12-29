@@ -2,7 +2,7 @@
 """List what has to change on CurseForge since the previous release.
 
 Usage: compare.py <tag>
-Prints "[<prefix>] CHANGED: readme | description | license | media <A|M|D> <file>" lines.
+Prints "[<prefix>] CHANGED: readme | description | license | media <A|M|D> <file> | avatar <file>" lines.
 """
 import re
 import subprocess
@@ -16,6 +16,7 @@ from lib.readme import without_block  # noqa: E402
 
 TOC = (toc.SRC / f"{toc.ADDON}.toc").as_posix()
 ICON = (toc.SRC / f"{toc.ADDON}.tga").as_posix()
+AVATAR = toc.AVATAR.as_posix()
 
 
 def git(*args):
@@ -53,9 +54,13 @@ def main():
     if show(previous, "LICENSE").split("\n", 1)[0] != license_name:
         log.info(f"CHANGED: license (LICENSE changed to '{license_name}' since {previous})")
 
-    for line in git("diff", "--name-status", previous, ref, "--", "docs/images", ICON).stdout.splitlines():
+    for line in git("diff", "--name-status", previous, ref, "--", "docs/images").stdout.splitlines():
         status, path = line.split("\t", 1)
         log.info(f"CHANGED: media {status} {path}")
+
+    avatar = AVATAR if git("cat-file", "-e", f"{ref}:{AVATAR}").returncode == 0 else ICON
+    if git("diff", "--quiet", previous, ref, "--", avatar).returncode:
+        log.info(f"CHANGED: avatar {avatar}")
 
 
 if __name__ == "__main__":
