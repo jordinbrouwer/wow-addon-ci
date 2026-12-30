@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import log  # noqa: E402
+from lib import changelog, log  # noqa: E402
 
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
 COMMIT = re.compile(r"^(\w+)(?:\([^)]*\))?(!)?: (.+)$")
@@ -138,6 +138,7 @@ def main():
     text = release(text, version, notes, args.date)
     with open(args.changelog, "w", encoding="utf-8") as f:
         f.write(text)
+    changelog.write_lua(text)
     print(version)
 
 

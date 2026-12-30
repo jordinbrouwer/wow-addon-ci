@@ -9,6 +9,7 @@ The addon repository needs:
 - `src/<Addon>.toc` (plus optional `src/<Addon>_<Flavor>.toc`) and `src/<Addon>.tga`. Everything in `src/` ships.
 - Optional: `docs/avatar.png`, a square PNG of at least 256x256 for the avatar on CurseForge. Without it the small `src/<Addon>.tga` is used, which looks blurry there.
 - `CHANGELOG.md` with `## [Unreleased](<repo>/compare/<version>...<branch>)` and a tag for the latest version.
+- Optional: `src/Changelog.lua`, for an addon that shows its changes in the game. A release writes it from `CHANGELOG.md` as `<Addon>.Changelog = { { version, date, { { kind, words }, ... } }, ... }`, newest first, so the global `<Addon>` must exist before it loads. To start: make an empty one, add it to the `.toc` and run `scripts/write-changelog-lua.py` from the addon's root. Text above the sections of a release replaces their lines there.
 - `README.md` with `<!-- release:start -->` and `<!-- release:end -->` lines.
 - `.luacheckrc` for the `lint` check.
 - Secrets `CF_API_TOKEN` and `CF_PROJECT_ID`. `github-actions` must be allowed to push to the default branch.

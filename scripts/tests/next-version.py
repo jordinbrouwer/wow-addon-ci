@@ -44,6 +44,10 @@ with tempfile.TemporaryDirectory() as tmp:
     commit("chore: init")
     git("tag", "1.0.0")
 
+    (repo / "src").mkdir()
+    (repo / "src" / "Test.toc").write_text("## Version: 1.0.0\n")
+    lua = repo / "src" / "Changelog.lua"
+    lua.write_text("")
     feat = src_commit("feat(ui): add dark mode")
     fix = src_commit("fix: crash on load")
     changelog = (repo / "CHANGELOG.md").read_text()
@@ -70,7 +74,19 @@ with tempfile.TemporaryDirectory() as tmp:
     if "Typo" in changelog or "Tidy" in changelog:
         fail("docs/chore commits must not be listed.")
 
+    expected = (
+        "-- Written by the release pipeline from CHANGELOG.md.\nTest.Changelog = {\n"
+        '  { "1.1.0", "2 Jan 2026", {\n'
+        '    { "New", "Add dark mode." },\n    { "Changed", "Written by hand." },\n'
+        '    { "Changed", "Also by hand." },\n    { "Fixed", "Crash on load." },\n  } },\n'
+        '  { "1.0.0", "1 Jan 2026", {\n    { "New", "First release." },\n  } },\n}\n'
+    )
+    if lua.read_text() != expected:
+        fail(f"Unexpected Changelog.lua:\n{lua.read_text()}")
+
     commit("chore: release 1.1.0", "-a")
+    if "src/Changelog.lua" not in git("show", "--name-only", "--format="):
+        fail("The release commit must have Changelog.lua in it.")
     git("tag", "1.1.0")
     commit("ci: nothing to release")
     if nxt() != (0, ""):
@@ -85,5 +101,11 @@ with tempfile.TemporaryDirectory() as tmp:
     src_commit("feat!: drop the old API")
     if nxt() != (0, "2.0.0"):
         fail("A breaking change should release 2.0.0.")
+
+from lib import changelog  # noqa: E402
+
+line = changelog.plain('Use `/x|y` or **"z"**, see [docs](https://a.b) (#12). ([abcdef1](https://github.com/o/r/commit/abcdef1))')
+if changelog.quoted(line) != '"Use /x||y or \\"z\\", see docs."':
+    fail(f"Unexpected Lua text: {changelog.quoted(line)}")
 
 log.passed("Version bumps and changelog sections follow the commits.")
