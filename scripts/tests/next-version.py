@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "next-version.py"
 
 
 fail = log.fail
+# The pipeline sets ADDON to the addon it runs for; the repository made here has its own.
+ENV = {name: value for name, value in os.environ.items() if name != "ADDON"}
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -32,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
         return git("rev-parse", "HEAD")
 
     def nxt(*args):
-        run = subprocess.run([sys.executable, str(SCRIPT), "--date", "2026-01-02", *args], cwd=tmp, capture_output=True, text=True)
+        run = subprocess.run([sys.executable, str(SCRIPT), "--date", "2026-01-02", *args], cwd=tmp, env=ENV, capture_output=True, text=True)
         return run.returncode, run.stdout.strip()
 
     git("init", "-q")
